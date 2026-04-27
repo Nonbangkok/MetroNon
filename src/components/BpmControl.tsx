@@ -110,9 +110,6 @@ export function BpmControl() {
               {bpm}
             </button>
           )}
-          <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.22em] text-[var(--color-text-muted)] whitespace-nowrap">
-            BPM · swipe / tap to edit
-          </div>
         </div>
 
         <button

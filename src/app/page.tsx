@@ -93,10 +93,6 @@ export default function Home() {
         <SequenceEditor />
       </div>
 
-      <footer className="pt-4 text-center text-[10px] tracking-[0.2em] uppercase text-[var(--color-text-muted)]">
-        Built with ♪ · v0.1.0
-      </footer>
-
       <SettingsPanel
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
