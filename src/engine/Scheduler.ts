@@ -42,7 +42,7 @@ interface CursorState {
 export class Scheduler {
   private engine: AudioEngine;
   private config: SchedulerConfig;
-  private intervalId: ReturnType<typeof setInterval> | null = null;
+  private worker: Worker | null = null;
   private cursor: CursorState | null = null;
   private listeners = new Set<BeatCallback>();
   /** Pending UI events keyed by audio time so we can fire them on schedule. */
@@ -52,6 +52,27 @@ export class Scheduler {
   constructor(engine: AudioEngine, config: SchedulerConfig) {
     this.engine = engine;
     this.config = config;
+    this.initWorker();
+  }
+
+  private initWorker(): void {
+    if (typeof window === "undefined") return;
+    // We use a Blob-based worker so we don't need a separate file.
+    // The worker simply sends a 'tick' message every X ms.
+    const workerCode = `
+      let timer = null;
+      self.onmessage = (e) => {
+        if (e.data.action === 'start') {
+          timer = setInterval(() => self.postMessage('tick'), e.data.interval);
+        } else if (e.data.action === 'stop') {
+          clearInterval(timer);
+          timer = null;
+        }
+      };
+    `;
+    const blob = new Blob([workerCode], { type: "application/javascript" });
+    this.worker = new Worker(URL.createObjectURL(blob));
+    this.worker.onmessage = () => this.tick();
   }
 
   updateConfig(config: SchedulerConfig): void {
@@ -69,11 +90,11 @@ export class Scheduler {
   }
 
   isRunning(): boolean {
-    return this.intervalId !== null;
+    return this.cursor !== null;
   }
 
   start(): void {
-    if (this.intervalId !== null) return;
+    if (this.cursor !== null) return;
     if (this.config.sections.length === 0) return;
     const startTime = this.engine.now() + 0.08;
     this.cursor = {
@@ -84,15 +105,12 @@ export class Scheduler {
       nextTime: startTime,
     };
     this.tick();
-    this.intervalId = setInterval(() => this.tick(), LOOKAHEAD_MS);
+    this.worker?.postMessage({ action: "start", interval: LOOKAHEAD_MS });
     this.startUiPump();
   }
 
   stop(): void {
-    if (this.intervalId !== null) {
-      clearInterval(this.intervalId);
-      this.intervalId = null;
-    }
+    this.worker?.postMessage({ action: "stop" });
     this.cursor = null;
     this.pendingUi = [];
     this.stopUiPump();
