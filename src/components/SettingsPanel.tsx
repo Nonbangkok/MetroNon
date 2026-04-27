@@ -46,13 +46,16 @@ export function SettingsPanel({ open, onClose, engine }: Props) {
             Behaviour
           </h3>
           <ToggleRow
-            label="Haptic feedback"
+            label="Vibration mode"
             description={
-              hapticSupported ? "Vibrate on each beat" : "Not supported on this device (e.g. iOS)"
+              hapticSupported
+                ? "Vibrate on each beat"
+                : "Vibration mode is not supported on this device"
             }
             checked={hapticEnabled}
             disabled={!hapticSupported}
             onChange={setHaptic}
+            isWarning={!hapticSupported}
           />
           <ToggleRow
             label="Keep screen awake"
@@ -77,12 +80,14 @@ function ToggleRow({
   checked,
   disabled,
   onChange,
+  isWarning,
 }: {
   label: string;
   description?: string;
   checked: boolean;
   disabled?: boolean;
   onChange: (b: boolean) => void;
+  isWarning?: boolean;
 }) {
   return (
     <label
@@ -93,7 +98,13 @@ function ToggleRow({
       <div>
         <div className="text-sm font-medium">{label}</div>
         {description && (
-          <div className="text-[11px] text-[var(--color-text-muted)] mt-0.5">{description}</div>
+          <div
+            className={`text-[11px] mt-0.5 ${
+              isWarning ? "text-orange-500 font-medium" : "text-[var(--color-text-muted)]"
+            }`}
+          >
+            {description}
+          </div>
         )}
       </div>
       <input

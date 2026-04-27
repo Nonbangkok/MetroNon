@@ -140,6 +140,19 @@ export function useMetronomeEngine(): EngineHandle {
     engineRef.current?.preview(soundId, true);
   };
 
+  // Handle visibility change (e.g. switching tabs/apps on mobile)
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible" && engineRef.current) {
+        // iOS requires resume on user gesture OR sometimes just resuming context.
+        // Re-ensuring ready will trigger a resume if suspended.
+        engineRef.current.ensureReady().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
   // Cleanup on unmount.
   useEffect(() => {
     return () => {

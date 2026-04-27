@@ -24,6 +24,27 @@ export class AudioEngine {
       if (this.ctx.state === "suspended") await this.ctx.resume();
       return;
     }
+
+    // 1. Modern AudioSession API (Safari 17+)
+    if (typeof navigator !== "undefined" && "audioSession" in navigator) {
+      try {
+        (navigator as any).audioSession.type = "playback";
+      } catch (e) {
+        console.warn("Failed to set audio session type:", e);
+      }
+    }
+
+    // 2. Silent Audio Kick (Traditional iOS bypass)
+    // We play a tiny silent WAV via an <audio> element to promote the session to 'playback'
+    if (typeof window !== "undefined") {
+      const silentAudio = new Audio(
+        "data:audio/wav;base64,UklGRigAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="
+      );
+      silentAudio.play().catch(() => {
+        /* User might need another interaction if this fails */
+      });
+    }
+
     const Ctor =
       typeof window !== "undefined"
         ? window.AudioContext ||
