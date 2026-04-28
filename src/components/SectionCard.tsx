@@ -29,64 +29,80 @@ export function SectionCard({ section, index, active }: Props) {
     <div
       ref={setNodeRef}
       style={style}
-      className={`flex items-center gap-2 p-2 rounded-xl border ${
+      className={`flex flex-col gap-3 p-3 rounded-2xl border transition-all duration-200 ${
         active
-          ? "bg-[var(--color-accent-soft)] border-[var(--color-accent)]"
-          : "bg-[var(--color-surface-2)] border-[var(--color-border)]"
+          ? "bg-[var(--color-accent-soft)] border-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/20"
+          : "bg-[var(--color-surface-2)] border-[var(--color-border)] hover:border-[var(--color-border-hover)] shadow-sm"
       }`}
     >
-      <button
-        {...attributes}
-        {...listeners}
-        aria-label="Drag to reorder"
-        className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-grab active:cursor-grabbing"
-      >
-        <GripVertical size={16} />
-      </button>
-      <div className="text-xs uppercase tracking-wider text-[var(--color-text-muted)] w-6 tabular text-center">
-        {index + 1}
+      <div className="flex items-center gap-3">
+        <div 
+          {...attributes} 
+          {...listeners}
+          className="p-1 -ml-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-grab active:cursor-grabbing"
+        >
+          <GripVertical size={16} />
+        </div>
+        
+        <span className="text-[10px] font-bold text-[var(--color-text-muted)] opacity-50 tabular w-4">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+
+        <div className="flex-1 flex items-center justify-center gap-4 px-2">
+          <NumberField
+            label="BPM"
+            value={section.bpm}
+            min={1}
+            max={300}
+            onChange={(v) => updateSection(section.id, { bpm: v })}
+          />
+          <div className="w-px h-6 bg-[var(--color-border)] opacity-50" />
+          <NumberField
+            label="Bars"
+            value={section.bars}
+            min={1}
+            max={999}
+            onChange={(v) => updateSection(section.id, { bars: v })}
+          />
+          <div className="w-px h-6 bg-[var(--color-border)] opacity-50" />
+          <NumberField
+            label="Beats"
+            value={section.beatsPerBar}
+            min={1}
+            max={24}
+            onChange={(v) => updateSection(section.id, { beatsPerBar: v })}
+          />
+        </div>
+
+        <button
+          onClick={() => removeSection(section.id)}
+          aria-label="Remove section"
+          className="p-2 rounded-xl text-[var(--color-text-muted)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors"
+        >
+          <Trash2 size={16} />
+        </button>
       </div>
-      <NumberField
-        label="BPM"
-        value={section.bpm}
-        min={1}
-        max={300}
-        onChange={(v) => updateSection(section.id, { bpm: v })}
-      />
-      <NumberField
-        label="Bars"
-        value={section.bars}
-        min={1}
-        max={999}
-        onChange={(v) => updateSection(section.id, { bars: v })}
-      />
-      <NumberField
-        label="Beats"
-        value={section.beatsPerBar}
-        min={1}
-        max={24}
-        onChange={(v) => updateSection(section.id, { beatsPerBar: v })}
-      />
-      <select
-        value={section.transitionType}
-        onChange={(e) =>
-          updateSection(section.id, {
-            transitionType: e.target.value as Section["transitionType"],
-          })
-        }
-        className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-md px-2 py-1 text-xs text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
-        aria-label="Transition into this section"
-      >
-        <option value="instant">Instant</option>
-        <option value="gradual">Gradual</option>
-      </select>
-      <button
-        onClick={() => removeSection(section.id)}
-        aria-label="Remove section"
-        className="ml-auto p-1.5 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-danger)] hover:bg-[var(--color-surface)]"
-      >
-        <Trash2 size={14} />
-      </button>
+
+      <div className="flex items-center justify-between pt-2 border-t border-[var(--color-border)]/50">
+        <span className="text-[10px] uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
+          Entrance Transition
+        </span>
+        <div className="flex bg-[var(--color-surface)] p-0.5 rounded-lg border border-[var(--color-border)]">
+          {(['instant', 'gradual'] as const).map((type) => (
+            <button
+              key={type}
+              onClick={() => updateSection(section.id, { transitionType: type })}
+              className={`px-3 py-1 text-[10px] font-semibold uppercase tracking-wider rounded-md transition-all ${
+                section.transitionType === type
+                  ? "bg-[var(--color-accent)] text-white shadow-sm"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+              }`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -105,8 +121,8 @@ function NumberField({
   onChange: (v: number) => void;
 }) {
   return (
-    <label className="flex flex-col">
-      <span className="text-[9px] uppercase tracking-wider text-[var(--color-text-muted)]">
+    <label className="flex flex-col items-center gap-1">
+      <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)] opacity-70">
         {label}
       </span>
       <input
@@ -118,7 +134,7 @@ function NumberField({
           const n = Number(e.target.value);
           if (!Number.isNaN(n)) onChange(n);
         }}
-        className="tabular w-14 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-md px-2 py-1 text-sm focus:outline-none focus:border-[var(--color-accent)]"
+        className="tabular w-12 bg-transparent text-center text-sm font-semibold text-[var(--color-text)] outline-none focus:text-[var(--color-accent)] transition-colors"
       />
     </label>
   );

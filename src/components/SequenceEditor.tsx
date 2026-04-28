@@ -48,44 +48,7 @@ export function SequenceEditor() {
   };
 
   return (
-    <section className="flex flex-col gap-3">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h2 className="text-xs uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-            Sequence
-          </h2>
-          <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
-            <input
-              type="checkbox"
-              checked={sequenceEnabled}
-              onChange={(e) => setSequenceEnabled(e.target.checked)}
-              className="accent-[var(--color-accent)]"
-            />
-            <span>Use sequence</span>
-          </label>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setLoopSequence(!loopSequence)}
-            aria-pressed={loopSequence}
-            className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs border transition ${
-              loopSequence
-                ? "bg-[var(--color-accent-soft)] border-[var(--color-accent)] text-[var(--color-text)]"
-                : "border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-            }`}
-            title="Loop sequence when finished"
-          >
-            <Repeat size={12} /> Loop
-          </button>
-          <button
-            onClick={() => addSection()}
-            className="inline-flex items-center gap-1 h-8 px-3 rounded-lg text-xs font-medium bg-[var(--color-accent)] text-white hover:opacity-90"
-          >
-            <ListPlus size={14} /> Add section
-          </button>
-        </div>
-      </header>
-
+    <section className="flex flex-col gap-2">
       {sections.length === 0 ? (
         <div className="text-center py-6 text-xs text-[var(--color-text-muted)] border border-dashed border-[var(--color-border)] rounded-xl">
           No sections yet. Add one to chain BPM/time-signature changes.

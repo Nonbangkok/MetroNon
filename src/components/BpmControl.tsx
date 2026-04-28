@@ -8,17 +8,17 @@ import { useVerticalSwipe } from "@/hooks/useGesture";
 const MIN = 1;
 const MAX = 300;
 
-export function BpmControl() {
+export function BpmControl({ liveBpm }: { liveBpm?: number }) {
   const bpm = useMetronomeStore((s) => s.bpm);
   const setBpm = useMetronomeStore((s) => s.setBpm);
   const nudgeBpm = useMetronomeStore((s) => s.nudgeBpm);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(String(bpm));
+  const [draft, setDraft] = useState(String(liveBpm ?? bpm));
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Sync external bpm changes into draft when not editing
-  if (!editing && draft !== String(bpm)) {
-    setDraft(String(bpm));
+  if (!editing && draft !== String(liveBpm ?? bpm)) {
+    setDraft(String(liveBpm ?? bpm));
   }
 
   // Swipe target for the BPM number — vertical swipe up = increment.
@@ -96,7 +96,8 @@ export function BpmControl() {
                   setEditing(false);
                 }
               }}
-              className="tabular text-center text-7xl sm:text-8xl font-bold tracking-tight w-[5ch] bg-transparent outline-none border-b border-[var(--color-accent)]"
+              className="tabular text-center font-bold tracking-tight bg-transparent outline-none border-b border-[var(--color-accent)]"
+              style={{ fontSize: "clamp(3.5rem, 12vmin, 8rem)", width: "5ch" }}
             />
           ) : (
             <button
@@ -104,10 +105,11 @@ export function BpmControl() {
                 setEditing(true);
                 setTimeout(() => inputRef.current?.select(), 0);
               }}
-              className="tabular text-7xl sm:text-8xl font-bold tracking-tight leading-none hover:text-[var(--color-accent)] transition"
+              className="tabular font-bold tracking-tight leading-none hover:text-[var(--color-accent)] transition"
+              style={{ fontSize: "clamp(3.5rem, 12vmin, 8rem)" }}
               aria-label="Edit BPM"
             >
-              {bpm}
+              {liveBpm ?? bpm}
             </button>
           )}
         </div>

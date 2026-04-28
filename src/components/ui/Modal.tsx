@@ -28,11 +28,11 @@ export function Modal({ open, onClose, title, children, footer, maxWidth = "32re
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm animate-[fadeIn_120ms_ease-out]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-[fadeIn_120ms_ease-out]"
       onClick={onClose}
     >
       <div
-        className="w-full sm:rounded-2xl rounded-t-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xl flex flex-col max-h-[90vh]"
+        className="w-full rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xl flex flex-col max-h-[90vh]"
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
       >

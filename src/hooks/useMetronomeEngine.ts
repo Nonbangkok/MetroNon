@@ -44,6 +44,7 @@ export function useMetronomeEngine(): EngineHandle {
   const setPlaying = useMetronomeStore((s) => s.setPlaying);
   const setCurrent = useMetronomeStore((s) => s.setCurrent);
   const hapticEnabled = useMetronomeStore((s) => s.hapticEnabled);
+  const nonEmphasisEnabled = useMetronomeStore((s) => s.nonEmphasisEnabled);
 
   // Build the section list for the scheduler.
   const schedulerSections = useMemo(() => {
@@ -114,8 +115,8 @@ export function useMetronomeEngine(): EngineHandle {
   }, [schedulerSections, soundId, sequenceEnabled, loopSequence]);
 
   useEffect(() => {
-    engineRef.current?.applyMix(volume);
-  }, [volume]);
+    engineRef.current?.applyMix(volume, nonEmphasisEnabled);
+  }, [volume, nonEmphasisEnabled]);
 
   const start = async () => {
     const engine = await ensureInit();

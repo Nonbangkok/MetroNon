@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, JetBrains_Mono, Great_Vibes } from "next/font/google";
 import "./globals.css";
 import { ThemeBootstrap } from "@/components/ThemeBootstrap";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
@@ -12,6 +12,13 @@ const spaceGrotesk = Space_Grotesk({
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const greatVibes = Great_Vibes({
+  weight: "400",
+  variable: "--font-great-vibes",
   subsets: ["latin"],
   display: "swap",
 });
@@ -49,9 +56,9 @@ export default function RootLayout({
       lang="en"
       data-theme="midnight"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${greatVibes.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="h-dvh flex flex-col overflow-hidden">
         <ThemeBootstrap />
         <ServiceWorkerRegister />
         {children}

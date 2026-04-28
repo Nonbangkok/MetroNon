@@ -11,7 +11,7 @@ export function BeatIndicator({ beatsPerBar, currentBeat, isPlaying }: Props) {
   const wrap = beatsPerBar > 12;
   return (
     <div
-      className={`flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-md mx-auto`}
+      className="flex flex-wrap items-center justify-center gap-[clamp(0.25rem,0.6vmin,0.75rem)] max-w-md mx-auto"
       role="group"
       aria-label="Beat indicators"
     >
@@ -25,7 +25,6 @@ export function BeatIndicator({ beatsPerBar, currentBeat, isPlaying }: Props) {
             data-active={active}
             className={`
               inline-block rounded-full transition-colors duration-75
-              ${wrap ? "h-2.5 w-2.5" : "h-3 w-3 sm:h-4 sm:w-4"}
               ${
                 active
                   ? isAccent
@@ -36,7 +35,11 @@ export function BeatIndicator({ beatsPerBar, currentBeat, isPlaying }: Props) {
                     : "bg-[var(--color-beat-dim)]"
               }
             `}
-            style={{ transitionProperty: "background-color, transform, box-shadow" }}
+            style={{
+              transitionProperty: "background-color, transform, box-shadow",
+              width: wrap ? "clamp(0.4rem, 1vmin, 0.8rem)" : "clamp(0.75rem, 2vmin, 1.5rem)",
+              height: wrap ? "clamp(0.4rem, 1vmin, 0.8rem)" : "clamp(0.75rem, 2vmin, 1.5rem)",
+            }}
           />
         );
       })}

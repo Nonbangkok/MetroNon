@@ -18,12 +18,12 @@ export function Visualizer({ lastBeat, isPlaying }: Props) {
   const pulseKey = onMainBeat ? lastBeat.time : 0;
 
   return (
-    <div className="relative flex items-center justify-center h-32 sm:h-40">
+    <div className="relative flex items-center justify-center" style={{ height: "clamp(8rem, 20vmin, 14rem)" }}>
       <div
         className="absolute rounded-full border"
         style={{
-          width: "9rem",
-          height: "9rem",
+          width: "clamp(8rem, 20vmin, 14rem)",
+          height: "clamp(8rem, 20vmin, 14rem)",
           borderColor: "var(--color-border)",
         }}
       />
@@ -31,8 +31,8 @@ export function Visualizer({ lastBeat, isPlaying }: Props) {
         key={pulseKey}
         className="rounded-full"
         style={{
-          width: "5rem",
-          height: "5rem",
+          width: "clamp(4rem, 10vmin, 7rem)",
+          height: "clamp(4rem, 10vmin, 7rem)",
           background: accent ? "var(--color-accent)" : "var(--color-text)",
           transform: isPlaying ? "scale(1.18)" : "scale(1)",
           opacity: isPlaying ? 1 : 0.35,

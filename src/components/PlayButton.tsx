@@ -15,9 +15,9 @@ export function PlayButton({ isPlaying, loading, onClick }: Props) {
       disabled={loading}
       aria-label={isPlaying ? "Stop metronome" : "Start metronome"}
       className={`
-        relative h-20 w-full max-w-sm rounded-2xl
+        relative w-full max-w-sm rounded-2xl
         flex items-center justify-center gap-3
-        text-lg font-semibold tracking-[0.2em] uppercase
+        text-base font-semibold tracking-[0.2em] uppercase
         border transition-all duration-150
         active:scale-[0.98]
         ${
@@ -26,6 +26,7 @@ export function PlayButton({ isPlaying, loading, onClick }: Props) {
             : "bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-2)]"
         }
       `}
+      style={{ height: "clamp(3.5rem, 10vmin, 6rem)" }}
     >
       {isPlaying ? <Square size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
       <span>{loading ? "Loading…" : isPlaying ? "Stop" : "Play"}</span>

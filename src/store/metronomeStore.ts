@@ -15,6 +15,8 @@ const newId = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
+export type ActiveView = "metronome" | "sequence";
+
 export interface MetronomeStore {
   // single-section settings
   bpm: number;
@@ -24,7 +26,11 @@ export interface MetronomeStore {
   volume: VolumeMix;
   hapticEnabled: boolean;
   wakeLockEnabled: boolean;
+  nonEmphasisEnabled: boolean;
   theme: ThemeId;
+
+  // navigation
+  activeView: ActiveView;
 
   // sequence
   sections: Section[];
@@ -47,7 +53,9 @@ export interface MetronomeStore {
   setVolume: (v: Partial<VolumeMix>) => void;
   setHaptic: (b: boolean) => void;
   setWakeLock: (b: boolean) => void;
+  setNonEmphasis: (b: boolean) => void;
   setTheme: (t: ThemeId) => void;
+  setActiveView: (v: ActiveView) => void;
 
   setPlaying: (b: boolean) => void;
   setCurrent: (s: { section?: number; bar?: number; beat?: number }) => void;
@@ -81,7 +89,10 @@ export const useMetronomeStore = create<MetronomeStore>()(
       volume: { master: 0.85, accent: 1.0, subdivision: 0.55 },
       hapticEnabled: false,
       wakeLockEnabled: true,
+      nonEmphasisEnabled: false,
       theme: "midnight",
+
+      activeView: "metronome",
 
       sections: [],
       sequenceEnabled: false,
@@ -101,7 +112,9 @@ export const useMetronomeStore = create<MetronomeStore>()(
       setVolume: (v) => set({ volume: { ...get().volume, ...v } }),
       setHaptic: (b) => set({ hapticEnabled: b }),
       setWakeLock: (b) => set({ wakeLockEnabled: b }),
+      setNonEmphasis: (b) => set({ nonEmphasisEnabled: b }),
       setTheme: (t) => set({ theme: t }),
+      setActiveView: (v) => set({ activeView: v }),
 
       setPlaying: (b) => set({ isPlaying: b }),
       setCurrent: ({ section, bar, beat }) =>
@@ -175,7 +188,9 @@ export const useMetronomeStore = create<MetronomeStore>()(
         volume: s.volume,
         hapticEnabled: s.hapticEnabled,
         wakeLockEnabled: s.wakeLockEnabled,
+        nonEmphasisEnabled: s.nonEmphasisEnabled,
         theme: s.theme,
+        activeView: s.activeView,
         sections: s.sections,
         sequenceEnabled: s.sequenceEnabled,
         loopSequence: s.loopSequence,

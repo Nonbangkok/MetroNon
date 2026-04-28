@@ -17,6 +17,7 @@ export class AudioEngine {
   private normalGain!: GainNode;
   private subdivGain!: GainNode;
   private ready = false;
+  private disableAccent = false;
   private mix: VolumeMix = { master: 0.85, accent: 1.0, subdivision: 0.6 };
 
   async ensureReady(): Promise<void> {
@@ -72,8 +73,9 @@ export class AudioEngine {
     this.ready = true;
   }
 
-  applyMix(mix: VolumeMix): void {
+  applyMix(mix: VolumeMix, disableAccent = false): void {
     this.mix = mix;
+    this.disableAccent = disableAccent;
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     this.masterGain.gain.setTargetAtTime(mix.master, t, 0.01);
@@ -90,14 +92,15 @@ export class AudioEngine {
     isSubdivision: boolean;
   }): void {
     if (!this.ready) return;
-    const variant = opts.isAccent ? "accent" : "normal";
+    const isActuallyAccent = opts.isAccent && !this.disableAccent;
+    const variant = isActuallyAccent ? "accent" : "normal";
     const buffer = this.bank.get(opts.soundId, variant);
     if (!buffer) return;
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     const dest = opts.isSubdivision
       ? this.subdivGain
-      : opts.isAccent
+      : isActuallyAccent
         ? this.accentGain
         : this.normalGain;
     src.connect(dest);

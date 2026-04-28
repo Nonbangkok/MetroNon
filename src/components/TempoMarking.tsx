@@ -10,7 +10,10 @@ export function TempoMarking({ bpm }: Props) {
   const label = getTempoMarking(bpm);
   return (
     <div className="text-center">
-      <div className="text-base sm:text-lg italic font-medium text-[var(--color-text)]">
+      <div
+        className="text-[clamp(1.5rem,5vmin,2.5rem)] text-[var(--color-text)]"
+        style={{ fontFamily: "var(--font-great-vibes), cursive" }}
+      >
         {label}
       </div>
     </div>

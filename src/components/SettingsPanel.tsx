@@ -23,6 +23,8 @@ export function SettingsPanel({ open, onClose, engine }: Props) {
   const setHaptic = useMetronomeStore((s) => s.setHaptic);
   const wakeLockEnabled = useMetronomeStore((s) => s.wakeLockEnabled);
   const setWakeLock = useMetronomeStore((s) => s.setWakeLock);
+  const nonEmphasisEnabled = useMetronomeStore((s) => s.nonEmphasisEnabled);
+  const setNonEmphasis = useMetronomeStore((s) => s.setNonEmphasis);
 
   // Feature detection — derive on render; no side effect needed.
   const [hapticSupported] = useState(() => {
@@ -67,6 +69,12 @@ export function SettingsPanel({ open, onClose, engine }: Props) {
             checked={wakeLockEnabled}
             disabled={!wakeSupported}
             onChange={setWakeLock}
+          />
+          <ToggleRow
+            label="No accent emphasis"
+            description="Make the first beat sound exactly like other beats"
+            checked={nonEmphasisEnabled}
+            onChange={setNonEmphasis}
           />
         </div>
       </div>

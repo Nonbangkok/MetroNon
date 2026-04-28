@@ -30,6 +30,8 @@ interface CursorState {
   subInBeat: number;
   /** Audio time at which next event fires */
   nextTime: number;
+  /** True only during the very first pass of the first section */
+  firstPass: boolean;
 }
 
 /**
@@ -82,6 +84,19 @@ export class Scheduler {
   /** Update only the upcoming section data without resetting the cursor. */
   patchSections(sections: SchedulerSection[]): void {
     this.config = { ...this.config, sections };
+
+    // Safety: If the cursor is now out of bounds (e.g. sections were deleted),
+    // reset it to the last available section or stop if empty.
+    if (this.cursor && this.cursor.sectionIndex >= sections.length) {
+      if (sections.length > 0) {
+        this.cursor.sectionIndex = 0;
+        this.cursor.barInSection = 0;
+        this.cursor.beatInBar = 0;
+        this.cursor.subInBeat = 0;
+      } else {
+        this.stop(true);
+      }
+    }
   }
 
   onBeat(cb: BeatCallback): () => void {
@@ -103,17 +118,22 @@ export class Scheduler {
       beatInBar: 0,
       subInBeat: 0,
       nextTime: startTime,
+      firstPass: true,
     };
     this.tick();
     this.worker?.postMessage({ action: "start", interval: LOOKAHEAD_MS });
     this.startUiPump();
   }
 
-  stop(): void {
+  stop(clearPending = true): void {
     this.worker?.postMessage({ action: "stop" });
     this.cursor = null;
-    this.pendingUi = [];
-    this.stopUiPump();
+    if (clearPending) {
+      this.pendingUi = [];
+      this.stopUiPump();
+    }
+    // If clearPending is false, the UI pump will naturally stop 
+    // in processUiEvents when pendingUi becomes empty.
   }
 
   // -- internals -----------------------------------------------------
@@ -124,7 +144,7 @@ export class Scheduler {
     while (this.cursor && this.cursor.nextTime < horizon) {
       this.scheduleCurrent();
       if (!this.advance()) {
-        this.stop();
+        this.stop(false); // Graceful stop: allow pending UI events to play out
         return;
       }
     }
@@ -134,6 +154,10 @@ export class Scheduler {
     if (!this.cursor) return;
     const { sectionIndex, barInSection, beatInBar, subInBeat, nextTime } = this.cursor;
     const section = this.config.sections[sectionIndex];
+    if (!section) {
+      this.stop();
+      return;
+    }
     const isAccent = beatInBar === 0 && subInBeat === 0;
     const isSubdivision = subInBeat !== 0;
 
@@ -160,22 +184,46 @@ export class Scheduler {
 
   private effectiveBpm(): number {
     if (!this.cursor) return 0;
-    const { sectionIndex, barInSection, beatInBar, subInBeat } = this.cursor;
+    const { sectionIndex, barInSection, beatInBar, subInBeat, firstPass } = this.cursor;
     const section = this.config.sections[sectionIndex];
-    const next = this.config.sections[sectionIndex + 1];
-    if (!next || next.transitionType !== "gradual") return section.bpm;
-    // Gradually interpolate over the entire section toward next.bpm
+    if (!section) return 0;
+
     const subPerBeat = subdivisionsPerBeat(section.subdivision);
     const totalSubs = section.bars * section.beatsPerBar * subPerBeat;
     const subsElapsed =
       barInSection * section.beatsPerBar * subPerBeat + beatInBar * subPerBeat + subInBeat;
     const t = totalSubs === 0 ? 0 : subsElapsed / totalSubs;
-    return section.bpm + (next.bpm - section.bpm) * t;
+
+    // Use smoothstep for the transition curve
+    const tAdjusted = t * t * (3 - 2 * t);
+
+    // Special Case: ONLY on the very first start, ramp UP from start - 40 BPM
+    if (firstPass && sectionIndex === 0 && section.transitionType === "gradual") {
+      const startBpm = section.bpm - 20;
+      return startBpm + (section.bpm - startBpm) * tAdjusted;
+    }
+
+    // Standard Case: Transition to the NEXT section.
+    let nextIndex = sectionIndex + 1;
+    if (this.config.loop && nextIndex >= this.config.sections.length) {
+      nextIndex = 0;
+    }
+
+    const next = this.config.sections[nextIndex];
+    if (!next || nextIndex === sectionIndex || next.transitionType !== "gradual") {
+      return section.bpm;
+    }
+
+    return section.bpm + (next.bpm - section.bpm) * tAdjusted;
   }
 
   private advance(): boolean {
     if (!this.cursor) return false;
     const section = this.config.sections[this.cursor.sectionIndex];
+    if (!section) {
+      this.stop();
+      return false;
+    }
     const subDur = subdivisionDuration(this.effectiveBpm(), section.subdivision);
     this.cursor.nextTime += subDur;
 
@@ -190,6 +238,7 @@ export class Scheduler {
         if (this.cursor.barInSection >= section.bars) {
           this.cursor.barInSection = 0;
           this.cursor.sectionIndex += 1;
+          this.cursor.firstPass = false;
           if (this.cursor.sectionIndex >= this.config.sections.length) {
             if (this.config.loop) this.cursor.sectionIndex = 0;
             else return false;
@@ -216,6 +265,12 @@ export class Scheduler {
           }
         });
       }
+
+      if (this.cursor === null && this.pendingUi.length === 0) {
+        this.stopUiPump();
+        return;
+      }
+
       this.uiRafId = requestAnimationFrame(loop);
     };
     this.uiRafId = requestAnimationFrame(loop);

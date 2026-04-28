@@ -1,19 +1,20 @@
 "use client";
 
 import { useMetronomeStore } from "@/store/metronomeStore";
-import { Stepper } from "./ui/Stepper";
+import { CompactSelect } from "./ui/CompactSelect";
 
 export function TimeSignaturePicker() {
   const beatsPerBar = useMetronomeStore((s) => s.beatsPerBar);
   const setBeatsPerBar = useMetronomeStore((s) => s.setBeatsPerBar);
   return (
-    <Stepper
+    <CompactSelect
       label="Time Sig"
       value={beatsPerBar}
-      min={1}
-      max={24}
-      onChange={setBeatsPerBar}
-      display={(n) => `${n} / 4`}
+      onChange={(v) => setBeatsPerBar(Number(v))}
+      options={Array.from({ length: 24 }, (_, i) => ({
+        value: i + 1,
+        label: `${i + 1} / 4`,
+      }))}
     />
   );
 }

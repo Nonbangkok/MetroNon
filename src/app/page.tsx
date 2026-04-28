@@ -1,7 +1,7 @@
 "use client";
 
-import { Music, Settings as SettingsIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Navbar } from "@/components/Navbar";
 import { BpmControl } from "@/components/BpmControl";
 import { TempoMarking } from "@/components/TempoMarking";
 import { BeatIndicator } from "@/components/BeatIndicator";
@@ -13,12 +13,13 @@ import { Visualizer } from "@/components/Visualizer";
 import { SequenceEditor } from "@/components/SequenceEditor";
 import { ProfileModal } from "@/components/ProfileModal";
 import { SettingsPanel } from "@/components/SettingsPanel";
+import { ListPlus, Repeat } from "lucide-react";
 import { useMetronomeEngine } from "@/hooks/useMetronomeEngine";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { useMetronomeStore } from "@/store/metronomeStore";
 
 export default function Home() {
-  const { toggle, loading, error, lastBeat, engine } = useMetronomeEngine();
+  const { toggle, stop, loading, error, lastBeat, engine } = useMetronomeEngine();
   const isPlaying = useMetronomeStore((s) => s.isPlaying);
   const beatsPerBar = useMetronomeStore((s) => s.beatsPerBar);
   const currentBeat = useMetronomeStore((s) => s.currentBeat);
@@ -27,71 +28,138 @@ export default function Home() {
   const currentSection = useMetronomeStore((s) => s.currentSection);
   const wakeLockEnabled = useMetronomeStore((s) => s.wakeLockEnabled);
   const bpm = useMetronomeStore((s) => s.bpm);
+  const activeView = useMetronomeStore((s) => s.activeView);
+  const setSequenceEnabled = useMetronomeStore((s) => s.setSequenceEnabled);
+  const addSection = useMetronomeStore((s) => s.addSection);
+  const loopSequence = useMetronomeStore((s) => s.loopSequence);
+  const setLoopSequence = useMetronomeStore((s) => s.setLoopSequence);
 
   useWakeLock(isPlaying && wakeLockEnabled);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [profilesOpen, setProfilesOpen] = useState(false);
 
+  // Sync sequenceEnabled with activeView
+  useEffect(() => {
+    setSequenceEnabled(activeView === "sequence");
+  }, [activeView, setSequenceEnabled]);
+
+  // Stop metronome when switching views
+  useEffect(() => {
+    if (isPlaying) {
+      stop();
+    }
+  }, [activeView]); // Only trigger on view change
+
   const displayBeats =
     sequenceEnabled && sections.length > 0
       ? (sections[currentSection]?.beatsPerBar ?? beatsPerBar)
       : beatsPerBar;
 
-  return (
-    <main className="flex-1 flex flex-col w-full max-w-2xl mx-auto px-5 sm:px-8 py-5 sm:py-8 gap-6">
-      <header className="flex items-center justify-between">
-        <button
-          onClick={() => setSettingsOpen(true)}
-          aria-label="Open settings"
-          className="h-10 w-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)] transition"
-        >
-          <SettingsIcon size={18} />
-        </button>
-        <h1 className="text-lg sm:text-xl font-semibold tracking-[0.32em]">METRONON</h1>
-        <button
-          onClick={() => setProfilesOpen(true)}
-          aria-label="Open song profiles"
-          className="h-10 w-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)] transition"
-        >
-          <Music size={18} />
-        </button>
-      </header>
+  const displayBpm = isPlaying && lastBeat ? Math.round(lastBeat.effectiveBpm) : bpm;
 
-      <BeatIndicator
-        beatsPerBar={displayBeats}
-        currentBeat={currentBeat}
-        isPlaying={isPlaying}
+  return (
+    <div className="h-dvh flex flex-col overflow-hidden">
+      <Navbar
+        onSettingsOpen={() => setSettingsOpen(true)}
+        onProfilesOpen={() => setProfilesOpen(true)}
       />
 
-      <div className="flex flex-col items-center gap-4 py-2">
-        <Visualizer lastBeat={lastBeat} isPlaying={isPlaying} />
-        <BpmControl />
-        <TempoMarking bpm={bpm} />
-      </div>
-
-      <div className="flex justify-center">
-        <PlayButton isPlaying={isPlaying} loading={loading} onClick={toggle} />
-      </div>
-
-      {error && (
+      <main className="flex-1 flex items-center justify-center overflow-hidden p-4">
         <div
-          role="alert"
-          className="text-xs text-center text-[var(--color-danger)] bg-[var(--color-accent-soft)] rounded-md p-2"
+          className={`
+          w-full flex flex-col items-center gap-6 
+          ${
+            activeView === "sequence"
+              ? "lg:flex-row lg:items-center lg:justify-center lg:max-w-6xl lg:gap-12"
+              : "max-w-2xl"
+          }
+        `}
         >
-          {error}
+          {/* Left/Main Column: Visuals & Controls */}
+          <div
+            className={`flex flex-col items-center gap-[clamp(0.5rem,3vmin,2rem)] w-full ${
+              activeView === "sequence" ? "lg:w-[45%]" : ""
+            }`}
+          >
+            <BeatIndicator
+              beatsPerBar={displayBeats}
+              currentBeat={currentBeat}
+              isPlaying={isPlaying}
+            />
+
+            <Visualizer lastBeat={lastBeat} isPlaying={isPlaying} />
+            <BpmControl liveBpm={displayBpm} />
+            <TempoMarking bpm={displayBpm} />
+
+            <div className="flex justify-center w-full">
+              <PlayButton isPlaying={isPlaying} loading={loading} onClick={toggle} />
+            </div>
+
+            {activeView === "metronome" && (
+              <div className="flex items-start justify-center gap-4 px-1 w-full pt-1">
+                <TapTempoButton />
+                <TimeSignaturePicker />
+                <SubdivisionSelector />
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="text-xs text-center text-[var(--color-danger)] bg-[var(--color-accent-soft)] rounded-md p-2 w-full max-w-sm"
+              >
+                {error}
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Sequence Editor (Only shown in sequence view) */}
+          {activeView === "sequence" && (
+            <div className="w-full lg:w-[55%] flex flex-col overflow-hidden gap-3">
+              {/* Header: Separated from scroll for perfect layout */}
+              <div className="flex items-center justify-between py-1 shrink-0">
+                <h2 className="text-xs uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+                  Sequence
+                </h2>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setLoopSequence(!loopSequence)}
+                    aria-pressed={loopSequence}
+                    className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs border transition ${
+                      loopSequence
+                        ? "bg-[var(--color-accent-soft)] border-[var(--color-accent)] text-[var(--color-text)]"
+                        : "border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    }`}
+                  >
+                    <Repeat size={12} /> Loop
+                  </button>
+                  <button
+                    onClick={() => addSection()}
+                    className="inline-flex items-center gap-1 h-8 px-3 rounded-lg text-xs font-medium bg-[var(--color-accent)] text-white hover:opacity-90"
+                  >
+                    <ListPlus size={14} /> Add section
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable list with fading mask */}
+              <div
+                className="w-full overflow-y-auto px-1"
+                style={{
+                  maxHeight: "clamp(12rem, 60vh, 40rem)",
+                  maskImage:
+                    "linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)",
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)",
+                }}
+              >
+                <SequenceEditor />
+              </div>
+            </div>
+          )}
         </div>
-      )}
-
-      <div className="flex items-end justify-around gap-3 px-1">
-        <TapTempoButton />
-        <TimeSignaturePicker />
-        <SubdivisionSelector />
-      </div>
-
-      <div className="pt-2 border-t border-[var(--color-border)]">
-        <SequenceEditor />
-      </div>
+      </main>
 
       <SettingsPanel
         open={settingsOpen}
@@ -99,6 +167,6 @@ export default function Home() {
         engine={engine}
       />
       <ProfileModal open={profilesOpen} onClose={() => setProfilesOpen(false)} />
-    </main>
+    </div>
   );
 }
