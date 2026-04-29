@@ -83,11 +83,15 @@ export function BpmControl({ liveBpm }: { liveBpm?: number }) {
           {editing ? (
             <input
               ref={inputRef}
-              type="number"
-              min={MIN}
-              max={MAX}
+              type="text"
+              inputMode="numeric"
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === "" || /^\d+$/.test(val)) {
+                  setDraft(val);
+                }
+              }}
               onBlur={commitDraft}
               onKeyDown={(e) => {
                 if (e.key === "Enter") commitDraft();
@@ -97,7 +101,7 @@ export function BpmControl({ liveBpm }: { liveBpm?: number }) {
                 }
               }}
               className="tabular text-center font-bold tracking-tight bg-transparent outline-none border-b border-[var(--color-accent)]"
-              style={{ fontSize: "clamp(3.5rem, 12vmin, 8rem)", width: "5ch" }}
+              style={{ fontSize: "clamp(3.5rem, 12vmin, 8rem)", width: "6ch" }}
             />
           ) : (
             <button

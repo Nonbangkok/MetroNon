@@ -1,5 +1,5 @@
 "use client";
-
+import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Trash2 } from "lucide-react";
@@ -120,20 +120,45 @@ function NumberField({
   max: number;
   onChange: (v: number) => void;
 }) {
+  const [draft, setDraft] = React.useState(String(value));
+
+  // Sync with external value changes
+  React.useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const handleBlur = () => {
+    const n = Number(draft);
+    if (!Number.isNaN(n) && n >= min && n <= max && draft !== "") {
+      onChange(n);
+    } else {
+      setDraft(String(value));
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") handleBlur();
+    if (e.key === "Escape") setDraft(String(value));
+  };
+
   return (
     <label className="flex flex-col items-center gap-1">
       <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-text-muted)] opacity-70">
         {label}
       </span>
       <input
-        type="number"
-        value={value}
-        min={min}
-        max={max}
+        type="text"
+        inputMode="numeric"
+        value={draft}
         onChange={(e) => {
-          const n = Number(e.target.value);
-          if (!Number.isNaN(n)) onChange(n);
+          // Only allow digits or empty string
+          const val = e.target.value;
+          if (val === "" || /^\d+$/.test(val)) {
+            setDraft(val);
+          }
         }}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
         className="tabular w-12 bg-transparent text-center text-sm font-semibold text-[var(--color-text)] outline-none focus:text-[var(--color-accent)] transition-colors"
       />
     </label>
