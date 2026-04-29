@@ -145,13 +145,13 @@ export default function Home() {
 
               {/* Scrollable list with fading mask */}
               <div
-                className="w-full overflow-y-auto px-1"
+                className="w-full overflow-y-auto px-1 py-3"
                 style={{
                   maxHeight: "clamp(12rem, 60vh, 40rem)",
                   maskImage:
-                    "linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)",
+                    "linear-gradient(to bottom, transparent, black 32px, black calc(100% - 32px), transparent)",
                   WebkitMaskImage:
-                    "linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)",
+                    "linear-gradient(to bottom, transparent, black 32px, black calc(100% - 32px), transparent)",
                 }}
               >
                 <SequenceEditor />
