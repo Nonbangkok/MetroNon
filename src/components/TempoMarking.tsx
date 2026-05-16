@@ -12,7 +12,7 @@ export function TempoMarking({ bpm }: Props) {
     <div className="text-center">
       <div
         className="text-[clamp(1.5rem,5vmin,2.5rem)] text-[var(--color-text)]"
-        style={{ fontFamily: "var(--font-great-vibes), cursive" }}
+        style={{ fontFamily: "var(--font-cormorant), serif" }}
       >
         {label}
       </div>

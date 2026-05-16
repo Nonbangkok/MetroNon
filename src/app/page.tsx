@@ -56,7 +56,8 @@ export default function Home() {
       ? (sections[currentSection]?.beatsPerBar ?? beatsPerBar)
       : beatsPerBar;
 
-  const displayBpm = isPlaying && lastBeat ? Math.round(lastBeat.effectiveBpm) : bpm;
+  const displayBpm =
+    isPlaying && lastBeat && sequenceEnabled ? Math.round(lastBeat.effectiveBpm) : bpm;
 
   return (
     <div className="h-dvh flex flex-col overflow-hidden">
@@ -89,8 +90,10 @@ export default function Home() {
             />
 
             <Visualizer lastBeat={lastBeat} isPlaying={isPlaying} />
-            <BpmControl liveBpm={displayBpm} />
-            <TempoMarking bpm={displayBpm} />
+            <div className="flex flex-col items-center -space-y-2">
+              <BpmControl liveBpm={displayBpm} />
+              <TempoMarking bpm={displayBpm} />
+            </div>
 
             <div className="flex justify-center w-full">
               <PlayButton isPlaying={isPlaying} loading={loading} onClick={toggle} />

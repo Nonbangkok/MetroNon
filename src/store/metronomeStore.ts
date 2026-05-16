@@ -84,7 +84,7 @@ export const useMetronomeStore = create<MetronomeStore>()(
     (set, get) => ({
       bpm: 120,
       beatsPerBar: 4,
-      subdivision: "1/4",
+      subdivision: "quarter",
       soundId: "woodblock",
       volume: { master: 0.85, accent: 1.0, subdivision: 0.55 },
       hapticEnabled: false,
@@ -196,7 +196,32 @@ export const useMetronomeStore = create<MetronomeStore>()(
         loopSequence: s.loopSequence,
         defaultTransition: s.defaultTransition,
       }),
-      version: 1,
+      version: 2,
+      migrate: (persistedState: any, version: number) => {
+        if (version === 1) {
+          const map: Record<string, string> = {
+            "1/4": "quarter",
+            "1/8": "eighth",
+            "1/16": "sixteenth",
+            "1/32": "thirty-second",
+            "1/6": "triplet",
+            "1/12": "triplet",
+            "1/24": "sextuplet",
+            "1/48": "demisextuplet",
+          };
+          const convert = (val: string) => map[val] ?? "quarter";
+
+          return {
+            ...persistedState,
+            subdivision: convert(persistedState.subdivision),
+            sections: (persistedState.sections || []).map((s: any) => ({
+              ...s,
+              subdivision: convert(s.subdivision),
+            })),
+          };
+        }
+        return persistedState;
+      },
     },
   ),
 );

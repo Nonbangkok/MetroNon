@@ -32,6 +32,10 @@ interface CursorState {
   nextTime: number;
   /** True only during the very first pass of the first section */
   firstPass: boolean;
+  /** Anchor time for the current section to prevent drift */
+  sectionStartTime: number;
+  /** Count of subdivisions elapsed in current section */
+  totalSubElapsedInSection: number;
 }
 
 /**
@@ -119,6 +123,8 @@ export class Scheduler {
       subInBeat: 0,
       nextTime: startTime,
       firstPass: true,
+      sectionStartTime: startTime,
+      totalSubElapsedInSection: 0,
     };
     this.tick();
     this.worker?.postMessage({ action: "start", interval: LOOKAHEAD_MS });
@@ -224,8 +230,24 @@ export class Scheduler {
       this.stop();
       return false;
     }
-    const subDur = subdivisionDuration(this.effectiveBpm(), section.subdivision);
-    this.cursor.nextTime += subDur;
+
+    const currentBpm = this.effectiveBpm();
+    const subDur = subdivisionDuration(currentBpm, section.subdivision);
+
+    // Timing Logic:
+    // For gradual transitions, we MUST use accumulation because duration changes every tick.
+    // For constant BPM, we use absolute calculation relative to sectionStartTime to prevent drift.
+    const isGradual =
+      section.transitionType === "gradual" ||
+      (this.cursor.firstPass && this.cursor.sectionIndex === 0);
+
+    if (isGradual) {
+      this.cursor.nextTime += subDur;
+    } else {
+      this.cursor.totalSubElapsedInSection++;
+      this.cursor.nextTime =
+        this.cursor.sectionStartTime + this.cursor.totalSubElapsedInSection * subDur;
+    }
 
     const subPerBeat = subdivisionsPerBeat(section.subdivision);
     this.cursor.subInBeat += 1;
@@ -239,10 +261,18 @@ export class Scheduler {
           this.cursor.barInSection = 0;
           this.cursor.sectionIndex += 1;
           this.cursor.firstPass = false;
+
           if (this.cursor.sectionIndex >= this.config.sections.length) {
-            if (this.config.loop) this.cursor.sectionIndex = 0;
-            else return false;
+            if (this.config.loop) {
+              this.cursor.sectionIndex = 0;
+            } else {
+              return false;
+            }
           }
+
+          // Reset anchor for the new section
+          this.cursor.sectionStartTime = this.cursor.nextTime;
+          this.cursor.totalSubElapsedInSection = 0;
         }
       }
     }

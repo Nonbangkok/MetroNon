@@ -1,13 +1,20 @@
-export type SubdivisionType = "1/4" | "1/8" | "1/16" | "1/32" | "1/6" | "1/12" | "1/24";
+export type SubdivisionType =
+  | "quarter"
+  | "eighth"
+  | "sixteenth"
+  | "thirty-second"
+  | "triplet"
+  | "sextuplet"
+  | "demisextuplet";
 
 export const SUBDIVISIONS: Record<SubdivisionType, { multiplier: number; label: string }> = {
-  "1/4": { multiplier: 1, label: "Quarter" },
-  "1/8": { multiplier: 2, label: "Eighth" },
-  "1/16": { multiplier: 4, label: "Sixteenth" },
-  "1/32": { multiplier: 8, label: "Thirty-second" },
-  "1/6": { multiplier: 3, label: "Triplet (1/6)" },
-  "1/12": { multiplier: 6, label: "Sextuplet (1/12)" },
-  "1/24": { multiplier: 12, label: "(1/24)" },
+  quarter: { multiplier: 1, label: "Quarter" },
+  eighth: { multiplier: 2, label: "Eighth" },
+  sixteenth: { multiplier: 4, label: "Sixteenth" },
+  "thirty-second": { multiplier: 8, label: "Thirty-second" },
+  triplet: { multiplier: 3, label: "Triplet (eighth-note)" },
+  sextuplet: { multiplier: 6, label: "Sextuplet (eighth-note)" },
+  demisextuplet: { multiplier: 12, label: "Demisextuplet (eighth-note)" },
 };
 
 export type SoundId =
