@@ -8,18 +8,23 @@ MetroNon is a high-performance metronome application built for professional musi
 
 ## 🚀 Features
 
-- **Precision Audio Engine**: Utilizes Web Audio API and Web Workers to deliver sample-accurate timing, free from main-thread jitter.
-- **Advanced Sequence Editor**: Create complex practice routines (Song Profiles) with automated BPM and Time Signature changes.
+- **Precision Audio Engine**: Utilizes the Web Audio API and custom Web Workers to deliver sample-accurate timing, free from main-thread JavaScript jitter.
+- **Concentric Groove Game (Interactive Play)**: An engaging, real-time rhythm game designed to hone your internal timing clock.
+  - *Sub-millisecond Precision Grid*: Timing detection directly queries the Web Audio hardware clock queue, remaining 100% immune to main-thread latency or React render lag.
+  - *Rhythm Game Accuracy & Feedback*: Provides real-time ratings (PERFECT, GOOD, OKAY, LATE, EARLY, MISS) along with exact offset measurements in milliseconds.
+- **Advanced Sequence Editor & Song Profiles**: Create complex practice routines with automated BPM and Time Signature changes.
+  - *Context-Preserving Loading*: Song profiles can be loaded instantly with confirmation dialogs and Toast feedback, keeping you in your active workspace without redirection.
+  - *Intelligent Activation*: Auto-detects created sections to enable or disable Sequence Mode dynamically.
 - **Gradual BPM Transitions**: Smooth speed ramping using exponential curves, perfect for technical practice.
-- **Zero-Scroll Responsive Design**: A viewport-centric layout that scales dynamically (using `clamp` logic) for mobile, tablet, and desktop.
-- **Smart Visualizer & Haptics**: Perfectly synced visual indicators and haptic feedback support for supported devices.
+- **Zero-Scroll Responsive Design**: A viewport-centric layout scaling dynamically (using `clamp`, `vmin`, and dynamic grid heights) for a perfect mobile, tablet, and desktop experience.
+- **Smart Visualizer & Haptics**: Sync-accurate visual indicators and haptic feedback support for supported mobile devices.
 - **Background Persistence**: Implements a "silent-kick" mechanism to maintain audio playback on iOS even when the screen is locked or the app is in the background.
 
 ## 🛠 Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 14 / 15 (App Router)
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS
+- **Styling**: Tailwind CSS & CSS Modules
 - **Audio Logic**: Web Audio API + Web Workers
 - **State Management**: Zustand
 - **Icons**: Lucide Icons
