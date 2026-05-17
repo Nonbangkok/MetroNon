@@ -84,12 +84,15 @@ export class AudioEngine {
     this.subdivGain.gain.setTargetAtTime(mix.subdivision, t, 0.01);
   }
 
+  public scheduledBeats: { time: number; bpm: number }[] = [];
+
   /** Schedule a click at `when` (AudioContext time). */
   trigger(opts: {
     when: number;
     soundId: SoundId;
     isAccent: boolean;
     isSubdivision: boolean;
+    bpm?: number;
   }): void {
     if (!this.ready) return;
     const isActuallyAccent = opts.isAccent && !this.disableAccent;
@@ -105,6 +108,13 @@ export class AudioEngine {
         : this.normalGain;
     src.connect(dest);
     src.start(opts.when);
+
+    if (!opts.isSubdivision) {
+      this.scheduledBeats.push({ time: opts.when, bpm: opts.bpm ?? 120 });
+      if (this.scheduledBeats.length > 15) {
+        this.scheduledBeats.shift();
+      }
+    }
   }
 
   preview(soundId: SoundId, isAccent = false): void {

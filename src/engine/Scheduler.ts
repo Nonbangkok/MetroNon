@@ -172,6 +172,7 @@ export class Scheduler {
       soundId: this.config.soundId,
       isAccent,
       isSubdivision,
+      bpm: this.effectiveBpm(),
     });
 
     const subPerBeat = subdivisionsPerBeat(section.subdivision);

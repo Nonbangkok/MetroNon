@@ -15,7 +15,7 @@ const newId = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
-export type ActiveView = "metronome" | "sequence";
+export type ActiveView = "metronome" | "sequence" | "game" | "profiles";
 
 export interface MetronomeStore {
   // single-section settings
@@ -37,6 +37,7 @@ export interface MetronomeStore {
   sequenceEnabled: boolean;
   loopSequence: boolean;
   defaultTransition: TransitionType;
+  activeProfileId: string | null;
 
   // transient (not persisted)
   isPlaying: boolean;
@@ -76,6 +77,7 @@ export interface MetronomeStore {
     hapticEnabled?: boolean;
     sections: Section[];
     sequenceEnabled?: boolean;
+    profileId?: string | null;
   }) => void;
 }
 
@@ -98,6 +100,7 @@ export const useMetronomeStore = create<MetronomeStore>()(
       sequenceEnabled: false,
       loopSequence: true,
       defaultTransition: "instant",
+      activeProfileId: null,
 
       isPlaying: false,
       currentBeat: 0,
@@ -176,6 +179,7 @@ export const useMetronomeStore = create<MetronomeStore>()(
           hapticEnabled: s.hapticEnabled ?? false,
           sections: s.sections,
           sequenceEnabled: s.sequenceEnabled ?? s.sections.length > 0,
+          activeProfileId: s.profileId ?? null,
         }),
     }),
     {
@@ -195,6 +199,7 @@ export const useMetronomeStore = create<MetronomeStore>()(
         sequenceEnabled: s.sequenceEnabled,
         loopSequence: s.loopSequence,
         defaultTransition: s.defaultTransition,
+        activeProfileId: s.activeProfileId,
       }),
       version: 2,
       migrate: (persistedState: any, version: number) => {

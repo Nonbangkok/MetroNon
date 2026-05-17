@@ -1,15 +1,13 @@
 "use client";
 
-import { Gauge, ListMusic, Music, Settings as SettingsIcon } from "lucide-react";
+import { Gauge, ListMusic, Music, Settings as SettingsIcon, Trophy } from "lucide-react";
 import { useMetronomeStore } from "@/store/metronomeStore";
-import type { ActiveView } from "@/store/metronomeStore";
 
 interface Props {
   onSettingsOpen: () => void;
-  onProfilesOpen: () => void;
 }
 
-export function Navbar({ onSettingsOpen, onProfilesOpen }: Props) {
+export function Navbar({ onSettingsOpen }: Props) {
   const activeView = useMetronomeStore((s) => s.activeView);
   const setActiveView = useMetronomeStore((s) => s.setActiveView);
 
@@ -29,13 +27,20 @@ export function Navbar({ onSettingsOpen, onProfilesOpen }: Props) {
           onClick={() => setActiveView("sequence")}
           label="Sequence"
         />
+        <NavButton
+          icon={<Trophy size={18} />}
+          active={activeView === "game"}
+          onClick={() => setActiveView("game")}
+          label="Groove Game"
+        />
       </div>
 
       {/* Right: action buttons */}
       <div className="ml-auto flex items-center gap-1">
         <NavButton
           icon={<Music size={18} />}
-          onClick={onProfilesOpen}
+          active={activeView === "profiles"}
+          onClick={() => setActiveView("profiles")}
           label="Profiles"
         />
         <NavButton

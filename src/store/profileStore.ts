@@ -17,6 +17,7 @@ interface ProfileStore {
   remove: (id: string) => void;
   setActive: (id: string | null) => void;
   importMany: (incoming: SongProfile[]) => number;
+  reorder: (from: number, to: number) => void;
 }
 
 export const useProfileStore = create<ProfileStore>()(
@@ -24,6 +25,14 @@ export const useProfileStore = create<ProfileStore>()(
     (set, get) => ({
       profiles: [],
       activeId: null,
+
+      reorder: (from, to) => {
+        const list = [...get().profiles];
+        if (from < 0 || from >= list.length || to < 0 || to >= list.length) return;
+        const [item] = list.splice(from, 1);
+        list.splice(to, 0, item);
+        set({ profiles: list });
+      },
 
       saveAs: (name, snapshot) => {
         const profile: SongProfile = {
