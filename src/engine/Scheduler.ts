@@ -22,6 +22,7 @@ export interface SchedulerConfig {
 }
 
 export type BeatCallback = (e: BeatEvent) => void;
+export type StopCallback = () => void;
 
 interface CursorState {
   sectionIndex: number;
@@ -51,6 +52,7 @@ export class Scheduler {
   private worker: Worker | null = null;
   private cursor: CursorState | null = null;
   private listeners = new Set<BeatCallback>();
+  private stopListeners = new Set<StopCallback>();
   /** Pending UI events keyed by audio time so we can fire them on schedule. */
   private pendingUi: { time: number; event: BeatEvent }[] = [];
   private uiRafId: number | null = null;
@@ -108,6 +110,11 @@ export class Scheduler {
     return () => this.listeners.delete(cb);
   }
 
+  onStop(cb: StopCallback): () => void {
+    this.stopListeners.add(cb);
+    return () => this.stopListeners.delete(cb);
+  }
+
   isRunning(): boolean {
     return this.cursor !== null;
   }
@@ -132,6 +139,7 @@ export class Scheduler {
   }
 
   stop(clearPending = true): void {
+    const wasRunning = this.cursor !== null;
     this.worker?.postMessage({ action: "stop" });
     this.cursor = null;
     if (clearPending) {
@@ -140,13 +148,33 @@ export class Scheduler {
     }
     // If clearPending is false, the UI pump will naturally stop 
     // in processUiEvents when pendingUi becomes empty.
+
+    if (wasRunning) {
+      this.stopListeners.forEach((cb) => {
+        try {
+          cb();
+        } catch {
+          /* ignore listener errors */
+        }
+      });
+    }
   }
 
   // -- internals -----------------------------------------------------
 
   private tick(): void {
     if (!this.cursor) return;
-    const horizon = this.engine.now() + SCHEDULE_AHEAD_SEC;
+
+    // Safeguard: If the scheduler fell behind (e.g., thread block or tab sleep/throttling),
+    // skip the missed beats to prevent a machine-gun audio burst.
+    const now = this.engine.now();
+    if (this.cursor.nextTime < now - SCHEDULE_AHEAD_SEC) {
+      this.cursor.nextTime = now;
+      this.cursor.sectionStartTime = now;
+      this.cursor.totalSubElapsedInSection = 0;
+    }
+
+    const horizon = now + SCHEDULE_AHEAD_SEC;
     while (this.cursor && this.cursor.nextTime < horizon) {
       this.scheduleCurrent();
       if (!this.advance()) {
@@ -233,7 +261,16 @@ export class Scheduler {
     }
 
     const currentBpm = this.effectiveBpm();
+    if (currentBpm <= 0) {
+      this.stop();
+      return false;
+    }
+
     const subDur = subdivisionDuration(currentBpm, section.subdivision);
+    if (!isFinite(subDur) || subDur <= 0) {
+      this.stop();
+      return false;
+    }
 
     // Timing Logic:
     // For gradual transitions, we MUST use accumulation because duration changes every tick.

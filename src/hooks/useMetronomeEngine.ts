@@ -63,7 +63,10 @@ export function useMetronomeEngine(): EngineHandle {
   }, [bpm, beatsPerBar, subdivision, sections, sequenceEnabled]);
 
   const ensureInit = async () => {
-    if (engineRef.current) return engineRef.current;
+    if (engineRef.current) {
+      await engineRef.current.ensureReady();
+      return engineRef.current;
+    }
     setLoading(true);
     try {
       const engine = new AudioEngine();
@@ -90,6 +93,23 @@ export function useMetronomeEngine(): EngineHandle {
           navigator.vibrate(e.isAccent ? 35 : 18);
         }
       });
+
+      scheduler.onStop(() => {
+        setPlaying(false);
+      });
+
+      // Handle AudioContext state changes (e.g. bluetooth disconnect, background suspension)
+      engine.ctx.onstatechange = () => {
+        if (engine.ctx.state === "suspended" && useMetronomeStore.getState().isPlaying) {
+          engine.ctx.resume().catch((err) => {
+            console.warn("Failed to auto-resume AudioContext on statechange:", err);
+            // If resume fails (e.g. requires user gesture), stop the scheduler to sync UI
+            scheduler.stop();
+            setPlaying(false);
+          });
+        }
+      };
+
       engineRef.current = engine;
       schedulerRef.current = scheduler;
       setEngine(engine);
